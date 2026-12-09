@@ -110,7 +110,7 @@ class CowsayParadeApp(tk.Tk):
         ttk.Button(
             top, text="Copia",
             command=lambda: self._copy_output(self.parade_output)
-        ).pack(side=tk.LEFT, padx=(5, 0))
+        ).pack(side=tk.RIGHT)
 
         output_frame = ttk.Frame(frame)
         output_frame.pack(fill=tk.BOTH, expand=True, padx=5, pady=(0, 5))
