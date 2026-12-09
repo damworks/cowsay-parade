@@ -68,6 +68,12 @@ class CowsayParadeApp(tk.Tk):
         right = ttk.Frame(frame)
         right.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=5, pady=5)
 
+        self.animal_copy_btn = ttk.Button(
+            right, text="Copia",
+            command=lambda: self._copy_output(self.animal_output)
+        )
+        self.animal_copy_btn.pack(anchor=tk.E, pady=(0, 2))
+
         self.animal_output = tk.Text(
             right, wrap=tk.NONE, font=("Courier", 11), state=tk.DISABLED
         )
@@ -86,6 +92,11 @@ class CowsayParadeApp(tk.Tk):
         )
         self.parade_btn.pack(side=tk.LEFT)
 
+        ttk.Button(
+            top, text="Copia",
+            command=lambda: self._copy_output(self.parade_output)
+        ).pack(side=tk.LEFT, padx=(5, 0))
+
         output_frame = ttk.Frame(frame)
         output_frame.pack(fill=tk.BOTH, expand=True, padx=5, pady=(0, 5))
 
@@ -103,6 +114,12 @@ class CowsayParadeApp(tk.Tk):
         y_scroll.config(command=self.parade_output.yview)
 
         return frame
+
+    def _copy_output(self, text_widget):
+        content = text_widget.get("1.0", tk.END).rstrip()
+        if content:
+            self.clipboard_clear()
+            self.clipboard_append(content)
 
     def _get_message(self):
         msg = self.message_entry.get("1.0", tk.END).strip()
