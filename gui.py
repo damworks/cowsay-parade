@@ -1,0 +1,112 @@
+import tkinter as tk
+from tkinter import ttk
+
+from cowsay_utils import get_cow_list, run_cowsay
+
+
+class CowsayParadeApp(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.title("Cowsay Parade")
+        self.geometry("900x600")
+
+        self.cows = get_cow_list()
+
+        notebook = ttk.Notebook(self)
+        notebook.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
+
+        animals_tab = self._build_animals_tab(notebook)
+        parade_tab = self._build_parade_tab(notebook)
+
+        notebook.add(animals_tab, text="Animals")
+        notebook.add(parade_tab, text="Parade")
+
+    def _build_animals_tab(self, parent):
+        frame = ttk.Frame(parent)
+
+        left = ttk.Frame(frame)
+        left.pack(side=tk.LEFT, fill=tk.Y, padx=(5, 0), pady=5)
+
+        ttk.Label(left, text="Animals:").pack(anchor=tk.W)
+
+        listbox_frame = ttk.Frame(left)
+        listbox_frame.pack(fill=tk.BOTH, expand=True)
+
+        scrollbar = ttk.Scrollbar(listbox_frame)
+        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+
+        self.animal_listbox = tk.Listbox(
+            listbox_frame, width=25, yscrollcommand=scrollbar.set
+        )
+        self.animal_listbox.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        scrollbar.config(command=self.animal_listbox.yview)
+
+        for cow in self.cows:
+            self.animal_listbox.insert(tk.END, cow)
+
+        self.animal_listbox.bind("<<ListboxSelect>>", self._on_animal_select)
+
+        right = ttk.Frame(frame)
+        right.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=5, pady=5)
+
+        self.animal_output = tk.Text(
+            right, wrap=tk.NONE, font=("Courier", 11), state=tk.DISABLED
+        )
+        self.animal_output.pack(fill=tk.BOTH, expand=True)
+
+        return frame
+
+    def _build_parade_tab(self, parent):
+        frame = ttk.Frame(parent)
+
+        top = ttk.Frame(frame)
+        top.pack(fill=tk.X, padx=5, pady=5)
+
+        self.parade_btn = ttk.Button(
+            top, text="Start Parade", command=self._run_parade
+        )
+        self.parade_btn.pack(side=tk.LEFT)
+
+        output_frame = ttk.Frame(frame)
+        output_frame.pack(fill=tk.BOTH, expand=True, padx=5, pady=(0, 5))
+
+        y_scroll = ttk.Scrollbar(output_frame, orient=tk.VERTICAL)
+        y_scroll.pack(side=tk.RIGHT, fill=tk.Y)
+
+        self.parade_output = tk.Text(
+            output_frame,
+            wrap=tk.NONE,
+            font=("Courier", 11),
+            state=tk.DISABLED,
+            yscrollcommand=y_scroll.set,
+        )
+        self.parade_output.pack(fill=tk.BOTH, expand=True)
+        y_scroll.config(command=self.parade_output.yview)
+
+        return frame
+
+    def _on_animal_select(self, event):
+        selection = self.animal_listbox.curselection()
+        if not selection:
+            return
+        cow = self.animal_listbox.get(selection[0])
+        output = run_cowsay(cow)
+
+        self.animal_output.config(state=tk.NORMAL)
+        self.animal_output.delete("1.0", tk.END)
+        self.animal_output.insert(tk.END, output)
+        self.animal_output.config(state=tk.DISABLED)
+
+    def _run_parade(self):
+        self.parade_btn.config(state=tk.DISABLED)
+        self.parade_output.config(state=tk.NORMAL)
+        self.parade_output.delete("1.0", tk.END)
+
+        for cow in self.cows:
+            output = run_cowsay(cow)
+            self.parade_output.insert(tk.END, output + "\n")
+            self.parade_output.see(tk.END)
+            self.update_idletasks()
+
+        self.parade_output.config(state=tk.DISABLED)
+        self.parade_btn.config(state=tk.NORMAL)
