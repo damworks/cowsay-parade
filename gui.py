@@ -63,6 +63,11 @@ class CowsayParadeApp(tk.Tk):
 
         ttk.Label(left, text="Animals:").pack(anchor=tk.W)
 
+        self.search_var = tk.StringVar()
+        self.search_var.trace_add("write", lambda *_: self._filter_animals())
+        search_entry = ttk.Entry(left, textvariable=self.search_var)
+        search_entry.pack(fill=tk.X, pady=(0, 2))
+
         listbox_frame = ttk.Frame(left)
         listbox_frame.pack(fill=tk.BOTH, expand=True)
 
@@ -145,6 +150,13 @@ class CowsayParadeApp(tk.Tk):
         self.animal_listbox.config(
             bg=t["bg"], fg=t["fg"], selectbackground=t["select_bg"]
         )
+
+    def _filter_animals(self):
+        query = self.search_var.get().lower()
+        self.animal_listbox.delete(0, tk.END)
+        for cow in self.cows:
+            if query in cow.lower():
+                self.animal_listbox.insert(tk.END, cow)
 
     def _copy_output(self, text_widget):
         content = text_widget.get("1.0", tk.END).rstrip()
