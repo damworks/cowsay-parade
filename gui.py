@@ -11,6 +11,19 @@ class CowsayParadeApp(tk.Tk):
         self.geometry("900x600")
 
         self.cows = get_cow_list()
+        self.dark_mode = True
+
+        self.themes = {
+            "dark": {"bg": "#1e1e1e", "fg": "#d4d4d4", "select_bg": "#264f78"},
+            "light": {"bg": "#ffffff", "fg": "#000000", "select_bg": "#0078d7"},
+        }
+
+        top_bar = ttk.Frame(self)
+        top_bar.pack(fill=tk.X, padx=5, pady=(5, 0))
+        self.theme_btn = ttk.Button(
+            top_bar, text="Tema Chiaro", command=self._toggle_theme
+        )
+        self.theme_btn.pack(side=tk.RIGHT)
 
         notebook = ttk.Notebook(self)
         notebook.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
@@ -20,6 +33,8 @@ class CowsayParadeApp(tk.Tk):
 
         notebook.add(animals_tab, text="Animals")
         notebook.add(parade_tab, text="Parade")
+
+        self._apply_theme()
 
     def _build_animals_tab(self, parent):
         frame = ttk.Frame(parent)
@@ -114,6 +129,22 @@ class CowsayParadeApp(tk.Tk):
         y_scroll.config(command=self.parade_output.yview)
 
         return frame
+
+    def _toggle_theme(self):
+        self.dark_mode = not self.dark_mode
+        self.theme_btn.config(
+            text="Tema Chiaro" if self.dark_mode else "Tema Scuro"
+        )
+        self._apply_theme()
+
+    def _apply_theme(self):
+        t = self.themes["dark" if self.dark_mode else "light"]
+        for widget in (self.animal_output, self.parade_output):
+            widget.config(bg=t["bg"], fg=t["fg"], insertbackground=t["fg"])
+        self.message_entry.config(bg=t["bg"], fg=t["fg"], insertbackground=t["fg"])
+        self.animal_listbox.config(
+            bg=t["bg"], fg=t["fg"], selectbackground=t["select_bg"]
+        )
 
     def _copy_output(self, text_widget):
         content = text_widget.get("1.0", tk.END).rstrip()
