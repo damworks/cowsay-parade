@@ -13,7 +13,8 @@ def get_cow_list():
 def run_cowsay(cow, message=None):
     if message is None:
         message = f"hello, I'm a {cow}"
-    result = subprocess.run(
-        ["cowsay", "-f", cow, message], capture_output=True, text=True
-    )
+    cmd = ["cowsay", "-f", cow]
+    if "\n" in message:
+        cmd.append("-n")
+    result = subprocess.run(cmd, input=message, capture_output=True, text=True)
     return result.stdout

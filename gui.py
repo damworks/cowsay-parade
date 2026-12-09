@@ -27,6 +27,25 @@ class CowsayParadeApp(tk.Tk):
         left = ttk.Frame(frame)
         left.pack(side=tk.LEFT, fill=tk.Y, padx=(5, 0), pady=5)
 
+        msg_header = ttk.Frame(left)
+        msg_header.pack(fill=tk.X)
+        ttk.Label(msg_header, text="Messaggio:").pack(side=tk.LEFT)
+        ttk.Button(
+            msg_header, text="Cancella", width=8,
+            command=self._clear_message
+        ).pack(side=tk.RIGHT)
+
+        msg_text_frame = ttk.Frame(left)
+        msg_text_frame.pack(fill=tk.X, pady=(0, 5))
+        msg_scroll = ttk.Scrollbar(msg_text_frame)
+        msg_scroll.pack(side=tk.RIGHT, fill=tk.Y)
+        self.message_entry = tk.Text(
+            msg_text_frame, width=25, height=4, wrap=tk.WORD,
+            yscrollcommand=msg_scroll.set
+        )
+        self.message_entry.pack(side=tk.LEFT, fill=tk.X, expand=True)
+        msg_scroll.config(command=self.message_entry.yview)
+
         ttk.Label(left, text="Animals:").pack(anchor=tk.W)
 
         listbox_frame = ttk.Frame(left)
@@ -85,25 +104,37 @@ class CowsayParadeApp(tk.Tk):
 
         return frame
 
-    def _on_animal_select(self, event):
+    def _get_message(self):
+        msg = self.message_entry.get("1.0", tk.END).strip()
+        return msg if msg else None
+
+    def _clear_message(self):
+        self.message_entry.delete("1.0", tk.END)
+        self._refresh_animal()
+
+    def _refresh_animal(self):
         selection = self.animal_listbox.curselection()
         if not selection:
             return
         cow = self.animal_listbox.get(selection[0])
-        output = run_cowsay(cow)
+        output = run_cowsay(cow, self._get_message())
 
         self.animal_output.config(state=tk.NORMAL)
         self.animal_output.delete("1.0", tk.END)
         self.animal_output.insert(tk.END, output)
         self.animal_output.config(state=tk.DISABLED)
 
+    def _on_animal_select(self, event):
+        self._refresh_animal()
+
     def _run_parade(self):
         self.parade_btn.config(state=tk.DISABLED)
         self.parade_output.config(state=tk.NORMAL)
         self.parade_output.delete("1.0", tk.END)
 
+        msg = self._get_message()
         for cow in self.cows:
-            output = run_cowsay(cow)
+            output = run_cowsay(cow, msg)
             self.parade_output.insert(tk.END, output + "\n")
             self.parade_output.see(tk.END)
             self.update_idletasks()
