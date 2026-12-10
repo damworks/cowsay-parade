@@ -1,7 +1,12 @@
-# This is a sample Python script.
+import sys
 
-def print_hi(name):
-    print(f'Hi, {name}')
+from PySide6.QtWidgets import QApplication
 
-if __name__ == '__main__':
-    print_hi('cowsay-parade')
+from gui import CowsayParadeApp
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    window = CowsayParadeApp()
+    window.show()
+    sys.exit(app.exec())
